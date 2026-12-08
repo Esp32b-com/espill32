@@ -1,0 +1,5 @@
+firmware/pills_epaper/config_local.h
+*.local
+.env
+__pycache__/
+.DS_Store
