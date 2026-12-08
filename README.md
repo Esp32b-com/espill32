@@ -1,15 +1,77 @@
-# ESPill32 v1.1
+# ESPill32
 
-**[⚡ Install in your browser → esp32b.com/espill32](https://esp32b.com/espill32/)**  ·  [Step-by-step guide](docs/GUIDE.md)
+**Wake it, and your pill is logged.** A pill logger for the Waveshare ESP32-S3 e-Paper 1.54" (G) board. Press the power key, hear a chirp, and the time goes into your own Google Sheet. The screen shows what you took today and a NASA picture. Forgot one? Your phone gets a single alert.
 
+**[⚡ Install in your browser → esp32b.com/espill32](https://esp32b.com/espill32/)**  ·  [Full step-by-step guide](docs/GUIDE.md)
 
-**Users: start with `docs/GUIDE.md` (also as `docs/espill32-guide.html`).** Template publishing: `docs/PUBLISHING_THE_TEMPLATE.md`. (ESP32-S3 e-Paper 1.54G pill logger)
+![ESPill32 screens: setup, saving, then registered with a new NASA picture each day](docs/img/screens.gif)
 
-Wake the device (PWR key) = a pill is registered. 1 s beep -> the wake goes to your Google Sheet -> the sheet decides
-which pill it is (schedule in the `Pills` tab) -> the screen shows NASA APOD + today's pills. One phone alert per
-missed pill.
+## Quick start (about 20 minutes, once)
 
-## 1. Google Sheet + Apps Script
+You need: the board, a USB-C **data** cable, desktop **Chrome or Edge**, a Google account, a **2.4 GHz** Wi-Fi network and a phone.
+
+### 1. Install the firmware (3 min)
+1. Open **https://esp32b.com/espill32** in Chrome or Edge and plug the board in.
+2. Click **Install ESPill32 v1.1**, pick the board's port, click **Install**.
+3. Wait until it finishes. The board restarts and shows a QR code.
+
+![Install section on esp32b.com/espill32](docs/img/install_page.png)
+
+No port in the list? Try another cable. If the board is asleep, hold the **BOOT** key (upper key, right edge) while plugging it in.
+
+### 2. Make your Google Sheet (10 min)
+1. Open the template link in the [guide](docs/GUIDE.md#21-copy-the-template) and click **Make a copy**.
+2. In your copy: **Extensions > Apps Script**, pick **`setup`**, click **Run**, and allow access (**Advanced > Go to ESPill32 > Allow**).
+3. Open the **Execution log** and note the **`KEY`** and the **`NTFY topic`**.
+
+![Execution log after running setup (example values)](docs/img/log.png)
+
+4. **Deploy > New deployment > Web app**, **Execute as: Me**, **Who has access: Anyone**. Copy the Web app URL (ends in `/exec`).
+5. Your **device link** is that URL plus `?key=YOUR_KEY`. Paste it into a browser. You should see a short line starting with `OK;`.
+
+![A working device link shows a line starting with OK;](docs/img/ok.png)
+
+6. Set the time zone in the sheet (**File > Settings**) and in Apps Script (**Project Settings**).
+7. Edit the **Pills** tab: one row per pill with a name, a From/To time range and an optional Alert time.
+
+![The Pills tab](docs/img/sheet.png)
+
+### 3. Connect the board (3 min)
+1. Turn **mobile data off** on your phone for now.
+2. Scan the first QR code on the board to join its Wi-Fi (**ESPill32-XXXX**).
+3. The screen changes. Scan the second QR code, or open `http://192.168.4.1/`.
+
+![Setup screens on the board](docs/img/board_qr.png)
+
+4. Enter your home **Wi-Fi name and password** and your **device link**, then tap **Save and start**.
+
+![The setup page on your phone](docs/img/phone_setup.png)
+
+### 4. Use it every day
+Press the **PWR** key (lower key, right edge).
+
+![Where the keys are](docs/img/board_keys.png)
+
+1. You hear a chirp.
+2. The screen shows **SAVING**.
+3. Then **REGISTERED**, today's pills and a new NASA picture.
+
+![SAVING, then REGISTERED](docs/img/board_registered.png)
+
+Other messages you may see:
+
+![Already registered, outside times, saved offline, link rejected](docs/img/board_messages.png)
+
+### 5. Phone alerts (optional, 5 min)
+Install the free **ntfy** app, subscribe to your **NTFY topic**, and test with **`testNotify`** in Apps Script. You get one alert if a pill isn't registered by its Alert time.
+
+Something not working? See [Troubleshooting](docs/GUIDE.md#troubleshooting) in the guide.
+
+---
+
+## For developers
+
+### 1. Google Sheet + Apps Script
 1. Sheet -> Extensions > Apps Script -> paste `apps_script/Code.gs`. Run `setup()` (authorize).
 2. Deploy > New deployment > Web app > Execute as: Me > Access: Anyone. (Later changes: Manage deployments > pencil > New version.)
 3. Run `deviceLink()`; the log prints the DEVICE LINK (you give it to the device). Subscribe to the ntfy topic from the log.
@@ -17,11 +79,11 @@ missed pill.
    A wake between From and To counts for that pill; Alert = single phone alert if not registered by then (empty = none).
    `Log` = counted doses, `Clicks` = every wake with its result.
 
-## 2. Image server (esp32b.com/pills) - see server/DEPLOY_esp32b.md
+### 2. Image server (esp32b.com/pills) - see server/DEPLOY_esp32b.md
     pip install flask pillow requests
     APOD_KEY=<secret> python server/apod_server.py     # behind your HTTPS reverse proxy: /pills/ -> 127.0.0.1:8765
 
-## 3. Firmware
+### 3. Firmware
 Arduino IDE: arduino-esp32 >= 3.2, ESP32S3 Dev Module, 8MB flash, partition scheme with SPIFFS, USB CDC On Boot enabled.
 No extra libraries needed. `config.h`: IMG_URL (public, no key), TZ_POSIX; private test Wi-Fi/sheet in `config_local.h` (never publish it) (WIFI_* and SHEET_* are only
 a first-start fallback; the setup page replaces them). Open `pills_epaper.ino`, upload.
