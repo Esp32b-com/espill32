@@ -1,5 +1,8 @@
 # ESPill32 v1.1
 
+**[⚡ Install in your browser → esp32b.com/espill32](https://esp32b.com/espill32/)**  ·  [Step-by-step guide](docs/GUIDE.md)
+
+
 **Users: start with `docs/GUIDE.md` (also as `docs/espill32-guide.html`).** Template publishing: `docs/PUBLISHING_THE_TEMPLATE.md`. (ESP32-S3 e-Paper 1.54G pill logger)
 
 Wake the device (PWR key) = a pill is registered. 1 s beep -> the wake goes to your Google Sheet -> the sheet decides
